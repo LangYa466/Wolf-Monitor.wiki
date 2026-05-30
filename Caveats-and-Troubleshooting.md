@@ -49,4 +49,4 @@ Channel config. Wrong Telegram bot token / chat id, or the bot was never started
 ## Upgrades & versions
 
 - Pin a node version with the installer's `-V vX.Y.Z`; omit for `latest`. Re-running the installer upgrades in place.
-- The master upgrades by redeploying (Vercel) or `git pull && npm run build && restart` (self-host). The DB schema is additive (`CREATE TABLE/ADD COLUMN IF NOT EXISTS`) — no manual migrations.
+- The master upgrades by redeploying (Vercel) or `git pull && pnpm install && pnpm build && restart` (self-host). The DB schema is additive (`CREATE TABLE/ADD COLUMN IF NOT EXISTS`) — no manual migrations.

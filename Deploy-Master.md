@@ -5,8 +5,8 @@ The master is the `master/` directory (Next.js App Router). Two ways to run it. 
 | | Vercel / serverless | Self-host (`server.js`) |
 |---|---|---|
 | Node transport | **`http`** only (no persistent WS) | `ws` (default) **or** `http` |
-| Alert evaluation | Vercel Cron (see caveat) | built-in 30s loop |
-| Best for | zero-ops, free tier | full control, WS, frequent cron |
+| Alert evaluation | automatic, driven by node reports | report-driven **+** a 30s loop |
+| Best for | zero-ops, free tier | full control, WebSocket |
 
 Either way you need a **remote PostgreSQL** first.
 
@@ -35,7 +35,7 @@ TLS is **verified by default** since v1.0.0. If your provider ships an incomplet
    wolf-node -e https://<app>.vercel.app -t <NODE_TOKEN> -transport http
    ```
 
-**Alert evaluation on Hobby — handled automatically.** Alert/offline evaluation is **driven by node reports**: every report triggers a throttled evaluation (at most ~once/minute, claimed atomically so concurrent reports don't double-run, executed after the response so it never delays the node). So as long as **any node is reporting**, alerts and offline detection keep ticking — no Vercel Pro, no external cron required. The `vercel.json` cron (every minute on Pro, daily on Hobby) is now just a backstop for retention cleanup.
+**Alert evaluation needs no cron.** It's **driven by node reports**: every report triggers a throttled evaluation (at most ~once/minute, claimed atomically so concurrent reports don't double-run, executed after the response so it never delays the node), plus an hourly retention cleanup. So as long as **any node is reporting**, alerts and offline detection keep ticking — no Vercel Pro, no Vercel Cron, no external pinger. (There is no `crons` entry in `vercel.json`.)
 
 The one gap: if **every** node stops reporting (or a **single-node** deployment whose only node dies), there's no report to trigger evaluation, so that final offline can't be detected by this mechanism. If you need that covered, add a cheap external ping every few minutes to `GET https://<app>.vercel.app/api/cron/check` (cron-job.org, UptimeRobot, or a GitHub Actions `schedule`; send `Authorization: Bearer <CRON_SECRET>` if you set one). For most multi-node setups you don't need it.
 
@@ -49,9 +49,9 @@ Behind **Cloudflare or any CDN**: point the CDN at the Vercel app and use the CD
 
 ```sh
 cd master
-npm install
-npm run build
-DATABASE_URL=postgres://user:pass@host:5432/wolf PORT=8080 npm run start:ws
+pnpm install
+pnpm build
+DATABASE_URL=postgres://user:pass@host:5432/wolf PORT=8080 pnpm start:ws
 ```
 
 Open `http://<host>:8080`, complete `/setup`, copy the node token, then run nodes with the default `ws` transport:
@@ -79,7 +79,7 @@ Run it under a process manager (systemd / pm2) so it restarts. Minimal systemd u
 WorkingDirectory=/opt/wolf-monitor/master
 Environment=DATABASE_URL=postgres://... 
 Environment=PORT=8080
-ExecStart=/usr/bin/npm run start:ws
+ExecStart=/usr/bin/pnpm start:ws
 Restart=always
 [Install]
 WantedBy=multi-user.target

@@ -22,9 +22,9 @@ The wire contract lives in two files that must stay in sync:
 ```sh
 cd master
 cp .env.example .env          # set DATABASE_URL
-npm install
-npm run dev:ws                # custom server: http://localhost:8080 + /api/ws/node
-# or: npm run dev              # plain Next on :3000 (nodes must use -transport http)
+pnpm install
+pnpm dev:ws                # custom server: http://localhost:8080 + /api/ws/node
+# or: pnpm dev              # plain Next on :3000 (nodes must use -transport http)
 ```
 Open it, complete `/setup`, copy the node token from Settings → Servers.
 
@@ -42,7 +42,7 @@ git tag -a v1.2.0 -m "v1.2.0" && git push origin v1.2.0
 ```
 The matrix builds `wolf-node_<os>_<arch>[.exe]` for linux/darwin/windows × amd64/arm64 with `-trimpath -ldflags "-s -w"` and attaches them to the GitHub Release. The install scripts download `latest` (or a pinned `-V` tag) from there — keep the asset names in sync with the installers if you touch the matrix.
 
-Master deploys via Vercel (push to `main`) or `npm run build && npm run start:ws` self-hosted.
+Master deploys via Vercel (push to `main`) or `pnpm build && pnpm start:ws` self-hosted.
 
 ## API surface
 
@@ -64,7 +64,7 @@ The schema auto-creates/extends with `CREATE TABLE / ADD COLUMN IF NOT EXISTS`, 
 
 1. Branch off `main` (`feat/...`, `fix/...`).
 2. Keep the change focused; match surrounding style (the master uses Prettier-ish 2-space TS; the node is gofmt).
-3. Before pushing: `cd node && go vet ./... && go build ./...` and `cd master && npm run build`.
+3. Before pushing: `cd node && go vet ./... && go build ./...` and `cd master && pnpm build`.
 4. Open a PR against `main` with a short, plain description of what and why.
 
 Commit messages: imperative, no noise. PRs that touch the wire format must update **both** `types.go` and `types.ts`.
