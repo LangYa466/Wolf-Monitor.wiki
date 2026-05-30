@@ -6,3 +6,5 @@
 - [Configuration](Configuration)
 - [Notifications & Alerts](Notifications-and-Alerts)
 - [Caveats & Troubleshooting](Caveats-and-Troubleshooting)
+- [FAQ](FAQ)
+- [Development](Development)
