@@ -35,9 +35,9 @@ TLS is **verified by default** since v1.0.0. If your provider ships an incomplet
    wolf-node -e https://<app>.vercel.app -t <NODE_TOKEN> -transport http
    ```
 
-**Cron caveat (important).** `vercel.json` schedules `/api/cron/check` every minute, which evaluates load/offline alerts. Frequent crons need a **Vercel Pro** plan — on **Hobby**, cron runs at most **once/day**, so alerts/offline detection will be effectively dead. Options on Hobby:
-- Point an external uptime pinger (cron-job.org, UptimeRobot, GitHub Actions cron) at `GET https://<app>.vercel.app/api/cron/check` every 1–5 min. If you set `CRON_SECRET`, send header `Authorization: Bearer <CRON_SECRET>`.
-- Or self-host the master instead.
+**Alert evaluation on Hobby — handled automatically.** Alert/offline evaluation is **driven by node reports**: every report triggers a throttled evaluation (at most ~once/minute, claimed atomically so concurrent reports don't double-run, executed after the response so it never delays the node). So as long as **any node is reporting**, alerts and offline detection keep ticking — no Vercel Pro, no external cron required. The `vercel.json` cron (every minute on Pro, daily on Hobby) is now just a backstop for retention cleanup.
+
+The one gap: if **every** node stops reporting (or a **single-node** deployment whose only node dies), there's no report to trigger evaluation, so that final offline can't be detected by this mechanism. If you need that covered, add a cheap external ping every few minutes to `GET https://<app>.vercel.app/api/cron/check` (cron-job.org, UptimeRobot, or a GitHub Actions `schedule`; send `Authorization: Bearer <CRON_SECRET>` if you set one). For most multi-node setups you don't need it.
 
 Behind **Cloudflare or any CDN**: point the CDN at the Vercel app and use the CDN hostname as the node endpoint. Real client IP is read from `cf-connecting-ip` / `x-forwarded-for`, so country lookup and login rate-limiting stay correct.
 

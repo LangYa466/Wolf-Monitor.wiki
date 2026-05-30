@@ -58,7 +58,11 @@ Nodes pull their assignments from the master and post samples back; if a probe t
 
 ## Scheduling recap
 
-- **Vercel**: `/api/cron/check` via Vercel Cron (every minute on Pro; on Hobby use an external pinger — see [Deploy-Master](Deploy-Master)).
-- **Self-host**: `server.js` runs the loop every `EVAL_INTERVAL_MS` (30s default). No external cron needed.
+Evaluation runs from three sources (whichever fires first; all are throttled/idempotent):
+- **Node reports** — every report triggers a throttled evaluation (~once/min). This is the primary driver and means alerts work on **Vercel Hobby** with no cron setup, as long as a node is reporting.
+- **Vercel Cron** — `/api/cron/check` every minute (Pro) / daily (Hobby). Backstop + retention cleanup.
+- **Self-host loop** — `server.js` runs every `EVAL_INTERVAL_MS` (30s default).
 
-If alerts never arrive, 90% of the time it's the cron not running, not the notification config. Test the channel with **Send test** first to split the two.
+Edge case: if **no** node is reporting at all (everything down, or a single node that died), report-driven evaluation can't run — cover it with an external ping to `/api/cron/check` if you need it. See [Deploy-Master](Deploy-Master).
+
+If alerts never arrive, first **Send test** to confirm the channel, then confirm nodes are reporting and the rule's window/ratio is actually met.

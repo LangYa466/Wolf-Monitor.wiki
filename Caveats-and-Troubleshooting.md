@@ -5,7 +5,7 @@ The things that actually break deployments. Skim before you ship.
 ## Hard rules
 
 - **Vercel can't hold a WebSocket.** Nodes against a Vercel master **must** use `-transport http`. The `ws` transport only works against a self-hosted `server.js`.
-- **Vercel Hobby cron = once per day.** Alerts and offline detection won't evaluate in near-real-time. Use Pro, an external pinger on `/api/cron/check`, or self-host. This is the #1 "alerts don't work" cause.
+- **Vercel Hobby cron = once per day — but alerts still work.** Evaluation is driven by node reports (throttled ~once/min), so as long as any node reports, alerts/offline fire fine on Hobby with no extra setup. The only gap is "all nodes silent" / single-node death — add an external ping to `/api/cron/check` only if you need that edge covered.
 - **Use a pooled Postgres connection string on serverless.** A direct connection per function invocation exhausts the DB. Neon `-pooler` host / Supabase port 6543.
 - **Node identity = hostname.** Distinct hostnames per machine, or they merge into one entry.
 - **Rotating the node token logs out every node** until each is updated with the new token.
@@ -34,7 +34,7 @@ ipinfo returned nothing (rate limited → add a token), the IP is private/LAN (s
 Privileges. Windows: run the node as a service/elevated. Linux: run as root, or set `net.ipv4.ping_group_range`, or grant `CAP_NET_RAW` + `WOLF_ICMP_PRIVILEGED=1`. Or just use a **TCP** probe, which needs nothing.
 
 **Alerts never fire (but Send test works)**
-The evaluation tick isn't running. Vercel Hobby cron, or a self-host that isn't actually running `start:ws`. Hit `/api/cron/check` manually and watch for the JSON summary.
+The evaluation tick isn't running. Evaluation is driven by node reports (throttled ~1/min) and, as a backstop, the cron / self-host loop. So check: are nodes actually reporting? (No reports → no evaluation on Hobby.) Is a rule's window/ratio actually met? You can force a tick by hitting `/api/cron/check` and watching the JSON summary.
 
 **Notifications never arrive (Send test fails too)**
 Channel config. Wrong Telegram bot token / chat id, or the bot was never started / added to the group. For supergroup topics set `message_thread_id`. Webhook URL unreachable.
