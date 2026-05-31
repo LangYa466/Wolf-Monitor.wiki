@@ -1,6 +1,6 @@
 # Wolf-Monitor
 
-Self-hosted server monitoring: a Go probe (`node`) reports CPU / memory / disk usage + IO / network and runs TCP/ICMP latency probes; a Next.js master stores everything in PostgreSQL and serves a live dashboard with load/offline/latency alerts and Telegram notifications.
+Self-hosted server monitoring: a Go probe (`node`) reports CPU / memory / disk usage + IO / network and runs TCP/ICMP latency probes; a Next.js master stores everything in PostgreSQL and serves a live dashboard — an overview grid plus a per-server detail page with live charts — with load/offline/latency alerts and Telegram notifications. The UI is bilingual (繁體中文 / English, toggled from the header).
 
 The master needs **one** env var — `DATABASE_URL`. Everything else (admin login, node token, ipinfo token, notification channels) is configured in the dashboard and lives in the DB.
 
@@ -23,7 +23,8 @@ The master needs **one** env var — `DATABASE_URL`. Everything else (admin logi
 ```
 
 - Node → master auth = a shared **node token** (generated at first-run setup, shown in Settings → Servers).
-- Browser → master auth = an **email/password admin account** (first visit forces `/setup`). The dashboard is public; Settings and the Latency page require login.
-- Evaluation (alerts/offline) runs on a schedule: Vercel Cron, or the self-host `server.js` loop.
+- Browser → master auth = an **email/password admin account** (first visit forces `/setup`). The dashboard is **login-required by default**; an admin can turn on a **public (guest) view** in Settings, which shows live servers with sensitive fields (IP) hidden. Settings and the Latency page are always admin-only.
+- Server detail URLs use an opaque fixed-width id (e.g. `/server/7484127525`) so the internal sequence isn't exposed or enumerable.
+- Evaluation (alerts/offline) is driven by node reports (no cron needed on Vercel), with the self-host `server.js` loop / `/api/cron/check` as a backstop.
 
 First deploy? Go to **[Deploy-Master](Deploy-Master)**, then **[Install-Nodes](Install-Nodes)**.

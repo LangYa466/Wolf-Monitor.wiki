@@ -15,13 +15,13 @@ Hit **Send test** to verify before saving. Env vars (`NOTIFY_TELEGRAM_*`, `NOTIF
 
 Placeholders: `{{emoji}}` `{{event}}` `{{client}}` `{{message}}` `{{time}}`. Default:
 ```
-{{emoji}}{{emoji}}{{emoji}}
+{{emoji}}
 Event: {{event}}
 Clients: {{client}}
 Message: {{message}}
 Time: {{time}}
 ```
-`{{emoji}}` is chosen by severity (🔴 alert, 🟢 recovery/online, ⚫ offline). Values are substituted literally and once — a node literally named `{{time}}` won't expand. Telegram messages are sent as plain text (no Markdown/HTML parse mode), so special characters are safe.
+`{{emoji}}` is the severity tag — a plain-text label (`[ALERT]`, `[RECOVERED]`, `[OFFLINE]`, `[ONLINE]`), not an emoji (the project is emoji-free). Values are substituted literally and once — a node literally named `{{time}}` won't expand. Telegram messages are sent as plain text (no Markdown/HTML parse mode), so special characters are safe.
 
 Notifications fire on **state transitions** (problem → fires once, recovery → fires once), and a sustained problem re-notifies every **30 min**.
 
@@ -52,9 +52,9 @@ Selected nodes probe a target on an interval and the results show on `/latency` 
 | Target | `ip` / `host` / `host:port` (TCP bare host → :80) |
 | Type | `tcp` (no privileges) or `icmp` (see ICMP notes in [Install-Nodes](Install-Nodes)) |
 | Interval | seconds |
-| Servers | which nodes run it (blank = all) |
+| Servers | a grouped, searchable picker with two modes: **Include** (allowlist — blank = all nodes) or **Blacklist** (every node probes the target except those selected). Group the list by region or status. |
 
-Nodes pull their assignments from the master and post samples back; if a probe times out it's recorded as unreachable. Use this to watch reachability between your fleet and external endpoints (gateways, peers, upstreams).
+Nodes pull their assignments from the master and post samples back; if a probe times out it's recorded as unreachable. Use this to watch reachability between your fleet and external endpoints (gateways, peers, upstreams). The per-server detail page's **Network** tab also shows that server's own latency results.
 
 ## Scheduling recap
 

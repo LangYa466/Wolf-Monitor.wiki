@@ -94,6 +94,6 @@ Self-host tunables: `EVAL_INTERVAL_MS` (eval loop, default 30000), `PORT`/`HOST`
 On first visit with no admin, every path redirects to **`/setup`**. Enter email + password (≥ 8 chars; the form is wired for the browser's password generator). That account:
 - gets you into **Settings**,
 - generates the **node token**,
-- is the login for `/settings` and the `/latency` page (the main dashboard stays public).
+- is the login for the whole app — by default the dashboard requires login too. To publish a guest status page, enable **Settings → Servers → Public dashboard** (the guest view hides IPs); `/settings` and `/latency` stay admin-only.
 
 Login is rate-limited (5 failures/email and 12/IP per 15 min → HTTP 429). There's no "forgot password" — to reset, delete the row from the `users` table (and `sessions` to force re-login).

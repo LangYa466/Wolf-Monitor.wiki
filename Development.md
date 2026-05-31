@@ -14,7 +14,7 @@ The wire contract lives in two files that must stay in sync:
 ## Stack
 
 - **Node**: Go 1.26, no CGO. `gopsutil/v4` for metrics, `gorilla/websocket`, `prometheus-community/pro-bing` for ICMP. Builds static for linux/darwin/windows × amd64/arm64.
-- **Master**: Next.js 15 (App Router, RSC), React 19, TypeScript, Tailwind + a small shadcn-style `components/ui` set, `pg` for Postgres, `ws` for the self-host node socket. Node.js runtime on all API routes (they touch `pg`).
+- **Master**: Next.js 15 (App Router, RSC), React 19, TypeScript, Tailwind + a small shadcn-style `components/ui` set, `lucide-react` icons, `pg` for Postgres, `ws` for the self-host node socket. Node.js runtime on all API routes (they touch `pg`). Charts are hand-rolled SVG (no chart lib); i18n is a dependency-free context (`lib/i18n.tsx`, 繁體中文 + English); opaque server ids are a format-preserving Feistel cipher (`lib/opaqueid.ts`).
 
 ## Run locally
 
@@ -52,9 +52,9 @@ Master deploys via Vercel (push to `main`) or `pnpm build && pnpm start:ws` self
 - `GET /api/tasks` — fetch this node's latency assignments (`?host=`)
 - `POST /api/ping` — submit latency samples
 
-**Admin-facing (session cookie)** — `alerts`, `offline`, `ping-tasks`, `notify-config`, `notify-test`, `settings`, `nodes/order`, `auth/*`.
+**Admin-facing (session cookie)** — `alerts`, `offline`, `ping-tasks`, `notify-config`, `notify-test`, `settings` (incl. public-dashboard flag + opaque-id key/tweak), `nodes/order`, `PATCH nodes/[id]` (rename), `auth/*`.
 
-**Public** — `GET /api/nodes` (dashboard), `GET /api/auth/status`.
+**Public or guest-gated** — `GET /api/nodes` and `GET /api/nodes/[id]/history` (admin always; guests only when the public dashboard is on, with IP stripped), `GET /api/auth/status`. Server pages resolve `/server/<opaqueId>` against the encrypted id, never the raw `seq`.
 
 **Scheduled** — `GET|POST /api/cron/check` (optional `CRON_SECRET`).
 

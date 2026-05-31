@@ -1,7 +1,13 @@
 # FAQ
 
 **Is the dashboard public?**
-Yes — the main dashboard (`/`) is a public status page. **Settings** and the **Latency** page require login (latency exposes monitor targets/topology). Want the whole thing private? Put it behind an auth proxy or your network.
+Not by default — `/` and the per-server detail pages require login. Flip **Settings → Servers → Public dashboard** to turn `/` into a public status page; the guest view hides sensitive fields (IP). **Settings** and the **Latency** page always require login (latency exposes monitor targets/topology). Want everything private regardless? Leave the public toggle off, or front it with an auth proxy.
+
+**How do I rename a server / why is the URL a random number?**
+Set a **Display name** in Settings → Servers (shown on the dashboard, detail page and alerts; falls back to the hostname). Server detail URLs like `/server/7484127525` are the node's internal id run through a format-preserving cipher, so the real sequence isn't exposed or enumerable — the number looks random but maps 1:1. Changing the cipher key/tweak (Settings → Servers, advanced) invalidates existing links.
+
+**Can a target skip certain servers (blacklist)?**
+Yes. A latency monitor's server picker has an **Include** mode (allowlist, blank = all) and a **Blacklist** mode (all nodes except the selected ones probe the target).
 
 **Can I have more than one admin?**
 Setup creates one account. There's no multi-user UI. Add more by inserting rows into `users` (password hashed with the app's scheme), or just share the one login. Reset a forgotten password by deleting the `users` row and redoing `/setup`.

@@ -45,6 +45,9 @@ Channel config. Wrong Telegram bot token / chat id, or the bot was never started
 - On a **bare self-host without a trusted proxy**, forwarding headers (`x-forwarded-for`, etc.) are client-spoofable, weakening the per-IP login limit and country accuracy. The per-email login limit still caps account brute-force. Front the app with a proxy that sets `X-Real-IP` and strips inbound forwarding headers.
 - The installer's Linux systemd unit runs the probe as **root** (some host metrics need it). If you don't need privileged metrics/ICMP, run it as a dedicated unprivileged user and add systemd hardening (`NoNewPrivileges`, `ProtectSystem`).
 - Node token and Telegram secrets live in the DB, not env — protect DB access and backups accordingly.
+- **Public dashboard** is opt-in. When on, anyone can see live servers (hostnames, OS, region, metrics) with the IP stripped. Leave it off for a private deployment.
+- **Opaque server-id key/tweak**: changing them (or `ID_ENCRYPTION_KEY`/`ID_ENCRYPTION_TWEAK`) re-maps every `/server/<id>` URL, so old links / bookmarks break. They're auto-generated and stored in the DB on first use — you normally never touch them.
+- **External requests from the browser**: the UI pulls fonts from Google Fonts, OS/distro logos from the font-logos CDN (jsDelivr), and flag images from flagcdn.com. Air-gapped/locked-down deployments should self-host or remove these.
 
 ## Upgrades & versions
 
